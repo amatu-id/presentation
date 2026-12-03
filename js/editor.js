@@ -792,8 +792,15 @@ export async function openEditor(root, id, app) {
   document.addEventListener('paste', pasteH);
   document.addEventListener('copy', copyH);
   document.addEventListener('cut', copyH);
-  const unload = () => { if (E.editing) syncEditing(); if (E.dirty) save(); };
+  // write a pending save right away when the page is hidden or closed (only when something changed)
+  const unload = () => {
+    if (E.editing) { const el = elById(E.editing), b = el && JSON.stringify(el); syncEditing(); if (el && JSON.stringify(el) !== b) E.dirty = true; }
+    if (E.dirty) { saveSoon.cancel?.(); save(); }
+  };
+  const onHide = () => { if (document.visibilityState === 'hidden') unload(); };
   addEventListener('beforeunload', unload);
+  addEventListener('pagehide', unload);
+  document.addEventListener('visibilitychange', onHide);
   const offStore = Store.onChange(async m => {   // another tab changed this presentation
     if (m.id !== d.id || m.t !== 'put' || E.dirty || E.editing || E.live) return;
     const fresh = await Store.get(d.id);
@@ -813,6 +820,8 @@ export async function openEditor(root, id, app) {
       document.removeEventListener('copy', copyH);
       document.removeEventListener('cut', copyH);
       removeEventListener('beforeunload', unload);
+      removeEventListener('pagehide', unload);
+      document.removeEventListener('visibilitychange', onHide);
       offStore();
       E.dead = true;
       E.doc = null;
