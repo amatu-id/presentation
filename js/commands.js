@@ -115,7 +115,7 @@ def('sub', { label: 'Subskrip', icon: 'subscript', kbd: 'Mod+,', enabled: textSe
 def('sizeup', { label: 'Perbesar ukuran font', icon: 'text_increase', kbd: 'Mod+Shift+.', enabled: textSel, run: () => O.fmt.grow(1) });
 def('sizedown', { label: 'Perkecil ukuran font', icon: 'text_decrease', kbd: 'Mod+Shift+,', enabled: textSel, run: () => O.fmt.grow(-1) });
 def('upper', { label: 'HURUF KAPITAL', icon: 'match_case', enabled: () => selEls().some(e => e.def || e.type === 'text'), run: () => O.fmt.upper() });
-for (const [a, l, k] of [['left', 'Rata kiri', 'Mod+Shift+L'], ['center', 'Rata tengah', 'Mod+Shift+E'], ['right', 'Rata kanan', 'Mod+Shift+R'], ['justify', 'Rata kiri-kanan', 'Mod+Shift+J']])
+for (const [a, l, k] of [['left', 'Rata kiri', 'Mod+Shift+L'], ['center', 'Rata tengah', 'Mod+Shift+E'], ['right', 'Rata kanan', null], ['justify', 'Rata kiri-kanan', 'Mod+Shift+J']])
   def('align-' + a, { label: l, icon: 'format_align_' + a, kbd: k, enabled: textSel, checked: () => O.currentAlign() === a, run: () => O.fmt.align(a) });
 for (const [v, l, ic] of [['top', 'Atas', 'vertical_align_top'], ['middle', 'Tengah', 'vertical_align_center'], ['bottom', 'Bawah', 'vertical_align_bottom']])
   def('va-' + v, { label: l, icon: ic, enabled: () => selEls().some(e => e.box), checked: () => one()?.box?.va === v, run: () => O.fmt.valign(v) });
